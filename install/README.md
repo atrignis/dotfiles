@@ -54,6 +54,8 @@ External monitor brightness (DDC) is not supported.
   `bash ~/.config/install/detect.sh`. Keys: `form`, `backlight`,
   `brightnessStep`, `brightnessMin`, `battery`, `batteryMode` (`percent` or
   `voltage`), `touchpads`, `screenWidth`, `screenHeight`.
+- Battery stuck at or above 100 %: some gauges misreport only near full, which
+  detection can miss. Put `{"batteryMode": "voltage"}` in `machine.local.json`.
 - `~/.config/hypr/configs/local.lua`: monitor layout and environment, e.g.
   `hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "0x0", scale = 1 })`
 - `~/.zshrc.local`: private shell lines.

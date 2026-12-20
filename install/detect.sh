@@ -44,6 +44,11 @@ for d in "$sys"/sys/class/power_supply/*; do
   [[ $now =~ ^[0-9]+$ && $full =~ ^[0-9]+$ && $full -gt 0 ]] && (( now > full * 105 / 100 )) && mode=voltage
   break
 done
+# Such gauges misreport only near full, so once seen, voltage mode is kept.
+if [[ -f $root/machine.json ]] &&
+   [[ $(jq -r '"\(.battery) \(.batteryMode)"' "$root/machine.json" 2>/dev/null) == "$battery voltage" ]]; then
+  mode=voltage
+fi
 
 # ---- form ----
 case $(read1 "$sys/sys/class/dmi/id/chassis_type") in
