@@ -1,0 +1,2 @@
+# Only where there is a backlight.
+brightnessctl

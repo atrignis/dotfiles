@@ -1,0 +1,13 @@
+# Fonts, cursor, GTK/Qt/icon themes.
+adwaita-fonts
+ttf-nerd-fonts-symbols
+ttf-nerd-fonts-symbols-mono
+ttf-googlesanscode-nerd
+noto-fonts
+noto-fonts-emoji
+ttf-cormorant
+vimix-cursors
+papirus-icon-theme
+adw-gtk-theme
+qt5ct
+qt6ct

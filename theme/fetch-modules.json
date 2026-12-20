@@ -1,0 +1,25 @@
+{
+  "default": ["os", "kernel", "uptime", "packages", "shell", "wm", "cpu", "memory"],
+  "modules": [
+    {"id": "os", "label": "OS", "module": {"type": "os", "key": " os", "format": "{name}"}},
+    {"id": "host", "label": "Host", "module": {"type": "host", "key": " hst"}},
+    {"id": "kernel", "label": "Kernel", "module": {"type": "kernel", "key": " krn"}},
+    {"id": "uptime", "label": "Uptime", "module": {"type": "uptime", "key": " up", "format": "{?days}{days}d {?}{?hours}{hours}h {?}{minutes}m"}},
+    {"id": "packages", "label": "Packages", "module": {"type": "packages", "key": " pkg"}},
+    {"id": "shell", "label": "Shell", "module": {"type": "shell", "key": " sh", "format": "{pretty-name}"}},
+    {"id": "wm", "label": "WM", "module": {"type": "wm", "key": " wm"}},
+    {"id": "terminal", "label": "Terminal", "module": {"type": "terminal", "key": " trm", "format": "{pretty-name}"}},
+    {"id": "terminalfont", "label": "Term font", "module": {"type": "terminalfont", "key": " fnt"}},
+    {"id": "display", "label": "Display", "module": {"type": "display", "key": " dsp"}},
+    {"id": "cpu", "label": "CPU", "module": {"type": "cpu", "key": " cpu", "format": "{name} @ {freq-max}"}},
+    {"id": "gpu", "label": "GPU", "module": {"type": "gpu", "key": " gpu"}},
+    {"id": "memory", "label": "Memory", "module": {"type": "memory", "key": " mem", "format": "{used} / {total} ({percentage})"}},
+    {"id": "swap", "label": "Swap", "module": {"type": "swap", "key": " swp"}},
+    {"id": "disk", "label": "Disk", "module": {"type": "disk", "key": " dsk", "folders": "/"}},
+    {"id": "battery", "label": "Battery", "module": {"type": "battery", "key": " bat"}},
+    {"id": "theme", "label": "GTK theme", "module": {"type": "theme", "key": " thm"}},
+    {"id": "icons", "label": "Icons", "module": {"type": "icons", "key": " ico"}},
+    {"id": "locale", "label": "Locale", "module": {"type": "locale", "key": " loc"}},
+    {"id": "datetime", "label": "Date", "module": {"type": "datetime", "key": " day", "format": "{year}-{month-pretty}-{day-pretty}"}}
+  ]
+}

@@ -1,0 +1,5 @@
+# Intel graphics. Both VA-API drivers: libva picks the right one.
+vulkan-intel
+intel-media-driver
+libva-intel-driver
+libva-utils

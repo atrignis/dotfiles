@@ -1,0 +1,4 @@
+# Only where there is a Bluetooth adapter.
+bluez
+bluez-utils
+blueman

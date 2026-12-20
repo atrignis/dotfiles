@@ -1,0 +1,1 @@
+../../theme/generated/hyprland-theme.lua

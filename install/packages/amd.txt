@@ -1,0 +1,3 @@
+# AMD graphics (VA-API is part of mesa).
+vulkan-radeon
+libva-utils

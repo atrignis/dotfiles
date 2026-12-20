@@ -1,0 +1,8 @@
+{
+  "$doc": "Accent presets for theme/palette.sh: OKLCH hue in degrees, or \"reference\" = the hand-made palette unchanged. Keep each at least 20 degrees from the status hues (error 26, warning 82, success 125, info 250).",
+  "green": "reference",
+  "teal": 200,
+  "indigo": 285,
+  "violet": 315,
+  "rose": 350
+}

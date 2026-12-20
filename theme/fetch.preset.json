@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "os",
+    "kernel",
+    "packages",
+    "uptime",
+    "shell",
+    "wm",
+    "cpu",
+    "memory"
+  ]
+}

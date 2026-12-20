@@ -1,0 +1,4 @@
+# rofimoji 6.8.0 config (configargparse: key = value; command-line flags win).
+# Grid layout for the emoji and symbol pickers: rofi/emoji.rasi imports the
+# main rofi theme and only changes the list into a grid. rofi expands the ~.
+selector-args = -theme ~/.config/rofi/emoji.rasi

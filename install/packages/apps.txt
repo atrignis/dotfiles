@@ -1,0 +1,24 @@
+# Programs the configs set up.
+kitty
+yazi
+micro
+neovim
+mpv
+firefox
+zathura
+zathura-pdf-mupdf
+fastfetch
+chafa
+eza
+bat
+fd
+ripgrep
+fzf
+zoxide
+7zip
+unzip
+poppler
+resvg
+tree-sitter-cli
+lua-language-server
+stylua

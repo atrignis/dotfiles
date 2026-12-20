@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Yazi (in Kitty)
+Comment=Open folders in Yazi; xdg-open would run yazi.desktop without a terminal
+Exec=kitty -T yazi yazi %f
+TryExec=yazi
+Icon=yazi
+Terminal=false
+MimeType=inode/directory;
+Categories=System;FileTools;FileManager;

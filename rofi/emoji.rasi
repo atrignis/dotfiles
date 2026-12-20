@@ -1,0 +1,41 @@
+/* Emoji / symbol grid for rofimoji (selected by ~/.config/rofimoji.rc).
+ * Same frame and colours as config.rasi; only the list becomes a grid.
+ * rofimoji runs with --hidden-descriptions: each entry is the character, its
+ * name is searchable meta text, so the cell shows only the glyph.
+ */
+
+@import "config.rasi"
+
+/* The emoji font is the default for this window so rofi sizes the rows for
+ * 24 px glyphs (a 30 px line); search bar and message keep the UI font. */
+* {
+    font:                 @f-emoji;
+}
+prompt, entry, textbox {
+    font:                 @f-ui;
+}
+
+listview {
+    columns:              @s-emoji-columns;
+    lines:                @s-emoji-lines;
+    flow:                 horizontal;
+    fixed-columns:        true;
+}
+
+/* grid cells: focus shown as a full 2 px accent frame instead of the side bar.
+ * Cell ~47 px wide; 2 px padding + 2 px frame per side leaves ~39 px, enough
+ * for 30 px emoji and 32 px arrows (8 px padding left 27 px: emoji ellipsized). */
+element {
+    orientation:          vertical;
+    padding:              @s-cell-pad;
+    border:               @s-focus-all;
+    border-color:         transparent;
+}
+
+element-icon {
+    enabled:              false;
+}
+
+element-text {
+    horizontal-align:     0.5;
+}

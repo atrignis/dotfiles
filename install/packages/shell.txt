@@ -1,0 +1,8 @@
+# Zsh, and what hyprpm needs to build its plugin.
+zsh
+git
+base-devel
+cmake
+meson
+cpio
+pkgconf

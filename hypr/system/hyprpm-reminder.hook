@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = hyprland
+
+[Action]
+Description = Reminder: rebuild Hyprland plugins
+When = PostTransaction
+Exec = /usr/bin/echo ">> Hyprland updated: run 'hyprpm update' as your user (rebuilds borders-plus-plus)"

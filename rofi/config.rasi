@@ -1,0 +1,151 @@
+/* rofi 2.1.1 launcher layout. Colours, font and sizes come from the
+ * generated token file (theme/render.sh -> theme/generated/rofi.rasi);
+ * no literal colours or fonts here. Design: theme/design-language.md.
+ * Frame = double border: outer line (border), gap (base), inner line (border-active).
+ */
+
+configuration {
+    modi:                 "drun,run,filebrowser,window";
+    show-icons:           true;
+    display-drun:         "󰀻";
+    display-run:          "󰆍";
+    display-filebrowser:  "󰉋";
+    display-window:       "󰖲";
+    drun-display-format:  "{name}";
+    window-format:        "{w} · {c} · {t}";
+
+    kb-remove-to-eol:     "";
+    kb-accept-entry:      "Return";
+    kb-row-up:            "Control+k,Up";
+    kb-row-down:          "Control+j,Down";
+}
+
+/* @theme (not @import) unloads rofi's built-in default theme, whose element
+ * and window rules would otherwise paint their own backgrounds and padding. */
+@theme "../theme/generated/rofi.rasi"
+
+* {
+    background-color:     transparent;
+    text-color:           @c-text;
+    border-color:         @c-border;
+    border-radius:        @s-radius;
+    margin:               0;
+    padding:              0;
+    spacing:              0;
+}
+
+/* outer line */
+window {
+    transparency:         "real";
+    location:             center;
+    anchor:               center;
+    width:                @s-width;
+    border:               @s-outer;
+    border-color:         @c-border;
+    cursor:               "default";
+}
+
+/* gap between the two lines */
+mainbox {
+    border:               @s-border-gap;
+    border-color:         @c-base;
+    children:             [ "frame" ];
+}
+
+/* inner line + content */
+frame {
+    border:               @s-inner;
+    border-color:         @c-border-active;
+    background-color:     @c-surface;
+    padding:              @s-pad;
+    spacing:              @s-gap;
+    children:             [ "inputbar", "message", "listview" ];
+}
+
+inputbar {
+    spacing:              @s-gap;
+    padding:              @s-row-pad;
+    background-color:     @c-base;
+    border:               @s-focus-bottom;
+    border-color:         @c-accent;
+    children:             [ "prompt", "entry" ];
+}
+prompt {
+    text-color:           @c-accent;
+}
+entry {
+    cursor:               text;
+    placeholder:          "Search";
+    placeholder-color:    @c-text-muted;
+}
+
+message {
+    background-color:     @c-base;
+    padding:              @s-row-pad;
+}
+textbox {
+    text-color:           @c-text-muted;
+    vertical-align:       0.5;
+    markup:               true;
+}
+
+listview {
+    lines:                @s-lines;
+    columns:              1;
+    cycle:                true;
+    dynamic:              true;
+    fixed-height:         true;
+    scrollbar:            false;
+    spacing:              @s-row-gap;
+    cursor:               "default";
+}
+
+/* every row keeps a focus-width left border so selection doesn't shift text */
+element {
+    spacing:              @s-gap;
+    padding:              @s-row-pad;
+    border:               @s-focus-left;
+    border-color:         transparent;
+    cursor:               pointer;
+}
+element normal.normal,
+element alternate.normal {
+    text-color:           @c-text;
+}
+element normal.urgent,
+element alternate.urgent {
+    text-color:           @c-error;
+}
+element normal.active,
+element alternate.active {
+    text-color:           @c-accent;
+}
+element selected.normal,
+element selected.active {
+    background-color:     @c-selection;
+    border-color:         @c-accent;
+    text-color:           @c-text;
+}
+/* error on selection is 3.71:1 (dark): keep text colour, mark with the error bar */
+element selected.urgent {
+    background-color:     @c-selection;
+    border-color:         @c-error;
+    text-color:           @c-text;
+}
+element-icon {
+    size:                 @s-icon;
+    cursor:               inherit;
+}
+element-text {
+    text-color:           inherit;
+    highlight:            @c-highlight;
+    vertical-align:       0.5;
+    cursor:               inherit;
+}
+
+error-message {
+    padding:              @s-pad;
+    background-color:     @c-raised;
+    border:               @s-inner;
+    border-color:         @c-error;
+}

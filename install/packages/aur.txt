@@ -1,0 +1,5 @@
+# Built from the AUR with makepkg; a failure here is not fatal.
+grimblast-git
+mpvpaper
+ttf-dseg
+qimgv
