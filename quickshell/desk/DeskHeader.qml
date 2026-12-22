@@ -2,14 +2,20 @@
 import QtQuick
 import qs.theme
 
-Row {
+Item {
     id: header
 
     property string title
     property string detail
 
-    spacing: Theme.sm
+    // No width of its own (see GameHeader): a changing detail can't resize the widget.
+    implicitWidth: 0
+    width: parent ? parent.width : 0
     height: Theme.icon + 2 * Theme.xs
+
+    Row {
+    spacing: Theme.sm
+    height: parent.height
 
     Text {
         anchors.verticalCenter: parent.verticalCenter
@@ -21,9 +27,12 @@ Row {
     }
     Text {
         anchors.verticalCenter: parent.verticalCenter
+        width: Math.max(0, header.width - x - Theme.sm - Theme.icon)
+        elide: Text.ElideRight
         text: header.detail
         color: Theme.textMuted
         font.family: Theme.fontUi
         font.pixelSize: Theme.fontSmall
+    }
     }
 }

@@ -36,6 +36,7 @@ FloatingWindow {
         { label: "Desktop" },
         { id: "windows",   label: "Windows",   glyph: Icons.windowFrame },
         { id: "behaviour", label: "Behaviour", glyph: Icons.tiling },
+        { id: "displays",  label: "Displays",  glyph: Icons.monitor },
         { id: "bar",       label: "Bar",       glyph: Icons.barLayout },
         { id: "widgets",   label: "Widgets",   glyph: Icons.widgets },
         { id: "notifications", label: "Notifications", glyph: Icons.bell },
@@ -143,6 +144,7 @@ FloatingWindow {
                                : win.section === "widgets" ? widgetsPage
                                : win.section === "verses" ? versePage
                                : win.section === "fetch" ? fetchPage
+                               : win.section === "displays" ? displaysPage
                                : win.section === "startup" ? startupPage
                                : win.section === "keybinds" ? keybindsPage
                                : win.section === "about" ? aboutPage
@@ -182,6 +184,7 @@ FloatingWindow {
     }
     Component { id: versePage;     VersePage { onBackRequested: win.sectionRequested("widgets") } }
     Component { id: fetchPage;     FastfetchPage {} }
+    Component { id: displaysPage;  MonitorsPage { hypr: hyprState } }
     Component { id: startupPage;   StartupPage { hypr: hyprState } }
     Component { id: keybindsPage;  KeybindsPage { hypr: hyprState } }
     Component { id: aboutPage;     AboutPage { theme: themeState; hypr: hyprState; barConfig: win.barConfig } }

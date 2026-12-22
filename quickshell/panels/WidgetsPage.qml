@@ -324,7 +324,7 @@ ColumnLayout {
     }
     Choice {
         visible: !page.appearance && page.chosen.includes("verse")
-        title: "Verse"
+        title: "Quote"
         key: "verses"
         values: ["both", "ar", "en"]
         labels: ["Both", "Arabic", "English"]
@@ -334,7 +334,7 @@ ColumnLayout {
         visible: !page.appearance
         Layout.fillWidth: true
         glyph: Icons.add
-        label: "Add or remove verses"
+        label: "Add or remove quotes"
         onClicked: page.versesRequested()
     }
 

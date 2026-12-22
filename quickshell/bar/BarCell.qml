@@ -8,6 +8,7 @@ Item {
     id: cell
 
     property string glyph
+    property bool glyphIsText: false // the glyph is letters: UI font instead of the icon font
     property color glyphColor: Theme.text
     property string label            // optional caption under the glyph (UI small)
     property bool boxed: false       // always-on surface-raised box with a 1 px border
@@ -37,8 +38,9 @@ Item {
         y: (Theme.barCell - height) / 2
         text: cell.glyph
         color: cell.glyphColor
-        font.family: Theme.fontIcon
-        font.pixelSize: Theme.icon
+        font.family: cell.glyphIsText ? Theme.fontUi : Theme.fontIcon
+        font.pixelSize: cell.glyphIsText ? Theme.fontSize : Theme.icon
+        font.weight: cell.glyphIsText ? Theme.weightBold : Theme.weightRegular
     }
 
     Text {

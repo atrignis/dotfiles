@@ -75,6 +75,7 @@
   {"page": "bar", "group": "Show", "key": "show.tasks", "label": "Running apps", "type": "bool", "owner": "bar", "default": true},
   {"page": "bar", "group": "Show", "key": "show.tray", "label": "Tray", "type": "bool", "owner": "bar", "default": true},
   {"page": "bar", "group": "Show", "key": "show.clock", "label": "Clock", "type": "bool", "owner": "bar", "default": true},
+  {"page": "bar", "group": "Show", "key": "show.keyboard", "label": "Keyboard layout", "type": "bool", "owner": "bar", "default": true},
   {"page": "bar", "group": "Show", "key": "show.network", "label": "Network", "type": "bool", "owner": "bar", "default": true},
   {"page": "bar", "group": "Show", "key": "show.bluetooth", "label": "Bluetooth", "type": "bool", "owner": "bar", "default": true},
   {"page": "bar", "group": "Show", "key": "show.volume", "label": "Volume", "type": "bool", "owner": "bar", "default": true},

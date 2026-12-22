@@ -1,4 +1,4 @@
-// A line of poetry or a quotation, Arabic in Nastaliq and English in a serif
+// A quote: a line of poetry or a quotation, Arabic in Nastaliq and English in a serif
 // italic, the name in the same face. Click: the next one; right click: the one before. The place is kept
 // per workspace. Entries are in verses.json ({ lang, text, by }), watched, so
 // edits show on save. No timers or processes.
@@ -22,7 +22,7 @@ Item {
     readonly property bool arabic: entry?.lang === "ar"
 
     implicitWidth: tileSize * 9
-    implicitHeight: Math.max(tileSize * 2, column.implicitHeight)
+    implicitHeight: tileSize * 4    // fixed: the next entry must not resize the widget
 
     function step(by: int): void {
         if (!shown.length) return;
@@ -32,29 +32,36 @@ Item {
 
     Column {
         id: column
-        anchors.centerIn: parent
-        width: parent.width
+        anchors.fill: parent
         spacing: Theme.sm
 
-        Text {
+        Text {   // shrinks to fit when an entry is long
             width: parent.width
+            height: parent.height - rule.height - by.height - 2 * parent.spacing
             horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             wrapMode: Text.Wrap
+            fontSizeMode: Text.Fit
+            minimumPixelSize: Theme.fontSmall
             text: verse.entry?.text ?? "Nothing to show: check desk/verses.json"
             color: Theme.text
             font.family: verse.arabic ? Theme.fontVerseArabic : Theme.fontVerseLatin
             font.italic: !verse.arabic
             font.pixelSize: Math.round(verse.tileSize * (verse.arabic ? 0.55 : 0.65))
         }
-        Rectangle {   // short rule between the lines and the name
+        Rectangle {
+            id: rule   // short rule between the lines and the name
             anchors.horizontalCenter: parent.horizontalCenter
             width: Theme.xl
             height: Theme.divider
             color: Theme.accent
         }
         Text {
+            id: by
             width: parent.width
+            height: Math.round(verse.tileSize * 0.45) * 1.6
             horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             text: verse.entry?.by ?? ""
             color: Theme.textMuted

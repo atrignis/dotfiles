@@ -11,6 +11,7 @@
 #   startup add|remove CMD      an extra command to run at login
 #   bind add KEYS CMD | bind remove KEYS    an extra shortcut (replaces what KEYS did)
 #   unbind add|remove KEYS      switch a shortcut of keybinds.lua off, or back on
+#   monitor set OUTPUT MODE X Y SCALE | monitor unset OUTPUT   resolution, position, scale of one screen
 #   reset-all            every setting back to the base config
 #   regen                rebuild user.lua from user.json
 #   undo                 swap back to the previous settings
@@ -119,7 +120,10 @@ generate() { # JSON
       (((($u.unbind // []) + (($u.binds // []) | map(.keys))) | unique)[] | "hl.unbind(\(tojson))"),
       (($u.binds // [])[] | "hl.bind(\(.keys | tojson), hl.dsp.exec_cmd(\(.command | tojson)))"),
       (($u.float // [])[] | (gsub("\\."; "\\\\.")) as $c
-        | "hl.window_rule({ match = { class = \"^\($c)$\" }, float = true, center = true })")
+        | "hl.window_rule({ match = { class = \"^\($c)$\" }, float = true, center = true })"),
+      # per-screen rules; user.lua is required after monitors.lua, so these win
+      (($u.monitors // {}) | to_entries[]
+        | "hl.monitor({ output = \(.key | tojson), mode = \(.value.mode | tojson), position = \("\(.value.x)x\(.value.y)" | tojson), scale = \(.value.scale) })")
   ' <<<"$1"
 }
 
@@ -180,6 +184,27 @@ case $cmd in
       unbind-remove) new=$(jq -c --arg k "$keys" '.unbind = ((.unbind // []) - [$k])' <<<"$cur") ;;
       *) die "$cmd add|remove" ;;
     esac ;;
+  monitor)
+    op=${args[1]:-}
+    case $op in
+      set)   # OUTPUT MODE X Y SCALE, repeated: several screens change together
+        (( ${#args[@]} >= 7 && (${#args[@]} - 2) % 5 == 0 )) || die "monitor set OUTPUT MODE X Y SCALE [OUTPUT MODE X Y SCALE ...]"
+        new=$cur
+        for ((i = 2; i < ${#args[@]}; i += 5)); do
+          out=${args[i]} mode=${args[i+1]} x=${args[i+2]} y=${args[i+3]} scale=${args[i+4]}
+          [[ $out =~ ^[A-Za-z0-9._-]{1,40}$ ]] || die "unsupported output name: $out"
+          [[ $mode =~ ^(preferred|[0-9]{3,5}x[0-9]{3,5}@[0-9]{1,3}(\.[0-9]{1,3})?)$ ]] || die "bad mode: $mode (like 1920x1080@60)"
+          [[ $x =~ ^-?[0-9]{1,5}$ && $y =~ ^-?[0-9]{1,5}$ ]] || die "position must be whole numbers"
+          [[ $scale =~ ^[0-9](\.[0-9]{1,2})?$ ]] && jq -ne --argjson s "$scale" '$s >= 0.5 and $s <= 4' >/dev/null || die "scale must be 0.5 to 4"
+          new=$(jq -c --arg o "$out" --arg m "$mode" --argjson x "$x" --argjson y "$y" --argjson s "$scale" \
+            '.monitors[$o] = {mode: $m, x: $x, y: $y, scale: $s}' <<<"$new")
+        done ;;
+      unset)
+        out=${args[2]:-}
+        [[ $out =~ ^[A-Za-z0-9._-]{1,40}$ ]] || die "unsupported output name: $out"
+        new=$(jq -c --arg o "$out" 'del(.monitors[$o]) | if .monitors == {} then del(.monitors) else . end' <<<"$cur") ;;
+      *) die "monitor set|unset OUTPUT ..." ;;
+    esac ;;
   float)
     op=${args[1]:-} class=${args[2]:-}
     [[ $class =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ ]] || die "unsupported window class: $class"
@@ -192,12 +217,12 @@ case $cmd in
   undo)
     [[ -f $prev.json ]] || die "nothing to undo"
     new=$(<"$prev.json") ;;
-  *) sed -n 4,17p "$0" | sed 's/^# \?//' >&2; exit 2 ;;
+  *) sed -n 4,18p "$0" | sed 's/^# \?//' >&2; exit 2 ;;
 esac
 
 # risky: any setting marked so whose value differs, whichever command changes it
 risky=$(jq -n --argjson a "$cur" --argjson b "$new" --slurpfile s "$schema" \
-  'any($s[0][] | select(.risky == true) | .key; $a[.] != $b[.])')
+  'any($s[0][] | select(.risky == true) | .key; $a[.] != $b[.]) or $a.monitors != $b.monitors')
 
 # ---- stage and check ----
 report busy

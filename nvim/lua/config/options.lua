@@ -40,6 +40,9 @@ o.foldmethod = "expr"
 o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 o.foldlevelstart = 99
 
+-- Neovim knows .tscn/.tres but not this one (same syntax)
+vim.filetype.add({ filename = { ["project.godot"] = "gdresource" } })
+
 -- Netrw off: neo-tree is the explorer
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1

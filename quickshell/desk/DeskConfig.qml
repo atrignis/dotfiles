@@ -29,7 +29,7 @@ Scope {
         { id: "timer", label: "Timer", short: "Timer", keys: false, game: false },
         { id: "keys", label: "Shortcuts", short: "Keys", keys: false, game: false },
         { id: "picture", label: "Picture", short: "Picture", keys: false, game: false, sized: false },
-        { id: "verse", label: "Verse", short: "Verse", keys: false, game: false },
+        { id: "verse", label: "Quote", short: "Quote", keys: false, game: false },
         { id: "2048", label: "2048", short: "2048", keys: true, game: true },
         { id: "mines", label: "Mines", short: "Mines", keys: true, game: true },
         { id: "sudoku", label: "Sudoku", short: "Sudoku", keys: true, game: true },

@@ -1,5 +1,5 @@
 -- Native LSP (vim.lsp.config / vim.lsp.enable). nvim-lspconfig only supplies the server
--- definitions in its lsp/ folder (lua_ls, roslyn_ls); no setup() calls.
+-- definitions in its lsp/ folder (lua_ls, roslyn_ls, gdscript, jsonls, lemminx); no setup() calls.
 return {
   {
     "neovim/nvim-lspconfig",
@@ -29,7 +29,32 @@ return {
         },
       })
 
-      vim.lsp.enable({ "lua_ls", "roslyn_ls" })
+      -- GDScript: the server is the running Godot editor (127.0.0.1:6005). Ask the port once per
+      -- buffer, so a closed editor gives no error. Started Godot later? Reopen the file with :e
+      vim.lsp.config("gdscript", {
+        root_dir = function(buf, on_dir)
+          local root = vim.fs.root(buf, "project.godot")
+          local tcp = root and vim.uv.new_tcp()
+          if not tcp then
+            return
+          end
+          tcp:connect("127.0.0.1", tonumber(vim.env.GDScript_Port) or 6005, function(err)
+            tcp:close()
+            if not err then
+              vim.schedule(function() on_dir(root) end)
+            end
+          end)
+        end,
+      })
+
+      vim.lsp.enable({ "lua_ls", "roslyn_ls", "gdscript" })
+
+      -- Optional servers: used once installed
+      for name, bin in pairs({ jsonls = "vscode-json-language-server", lemminx = "lemminx" }) do
+        if vim.fn.executable(bin) == 1 then
+          vim.lsp.enable(name)
+        end
+      end
     end,
   },
   {

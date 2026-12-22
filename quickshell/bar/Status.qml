@@ -1,4 +1,4 @@
-// Network, Bluetooth, volume, brightness and battery cells.
+// Keyboard layout, network, Bluetooth, volume, brightness and battery cells.
 // All event-driven (NetworkManager, BlueZ, PipeWire, UPower signals) except
 // brightness and battery voltage, which come from SysStats (see there).
 // Direct actions here: wheel on volume/brightness, middle-click mute.
@@ -29,6 +29,17 @@ GridLayout {
     // Scale of percentage/signalStrength (0..1 or 0..100) is not documented
     // in the qmltypes: accept both until checked at runtime.
     function unit(v: real): real { return v > 1 ? v / 100 : v }
+
+    // ---- keyboard layout (hidden while only one is configured) ----
+    BarCell {
+        visible: KbLayout.count > 1 && status.config.get("show.keyboard", true)
+        glyph: KbLayout.code
+        glyphIsText: true
+        tipName: "Keyboard"
+        tipText: KbLayout.name + " · click or scroll to switch"
+        onClicked: button => { if (button === Qt.LeftButton) KbLayout.next(); }
+        onScrolled: KbLayout.next()
+    }
 
     // ---- network ----
     readonly property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null

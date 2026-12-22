@@ -4,12 +4,16 @@
 #
 # Usage: theme/wallcache.sh prepare [DIR]   build/refresh the cache, write the index
 #        theme/wallcache.sh hue FILE        print the dominant hue of one image (JSON)
+#        theme/wallcache.sh size            print the image cache size {width, height, auto}
+#        theme/wallcache.sh size W H        set it by hand (theme/wallcache.json), then run prepare
+#        theme/wallcache.sh size auto       back to the largest connected screen
+#        theme/wallcache.sh clean           delete cache files the index no longer uses
 #
 # DIR defaults to ~/.config/wallpapers (read only: source images are never modified).
 # Cache (git-ignored): theme/cache/wallpapers/
 #   KEY.jpg       screen-sized cover-crop copy (what awww and lock.sh should load)
 #   KEY.thumb.jpg 240x135 thumbnail for the Quickshell picker
-#   KEY.video.mp4 videos only: screen size, <=30 fps, H.264, no audio (what mpvpaper
+#   KEY.video.mp4 videos only: screen size (auto: at most 1920x1080), <=30 fps, H.264, no audio (what mpvpaper
 #                 plays; the stream is copied, not re-encoded, if it already
 #                 fits); KEY.jpg is then its first frame
 #   KEY.hue.json  {hue, share} from lib/color.jq dominant_hue (hue null = too grey)
@@ -22,16 +26,36 @@ set -euo pipefail
 root=$(cd -- "$(dirname -- "$0")" && pwd)
 cache=$root/cache/wallpapers
 version=2 width=1366 height=768 tw=240 th=135
-# This PC's largest screen (install/detect.sh), even numbers for yuv420p, capped
-# at 1920x1080 so decoding and cache size stay reasonable.
+# Auto size: the largest connected screen (by pixels, unrotated), asked from Hyprland
+# on each run; outside a session, the screen install/detect.sh saw (machine.json).
 machine=$root/../machine.json
-if [[ -f $machine ]] && command -v jq >/dev/null; then
-  read -r width height < <(jq -r '[.screenWidth // 1366, .screenHeight // 768] as [$w, $h]
-    | ([1, 1920 / $w, 1080 / $h] | min) as $f
-    | "\($w * $f / 2 | floor * 2) \($h * $f / 2 | floor * 2)"' "$machine") || { width=1366 height=768; }
+if command -v jq >/dev/null; then
+  screen=$(timeout 2 hyprctl monitors -j 2>/dev/null \
+    | jq -r 'map(select(.width > 0 and .height > 0)) | max_by(.width * .height) // empty | "\(.width) \(.height)"' 2>/dev/null) || screen=''
+  if [[ ! $screen =~ ^[0-9]+\ [0-9]+$ && -f $machine ]]; then
+    screen=$(jq -r '"\(.screenWidth // 1366) \(.screenHeight // 768)"' "$machine" 2>/dev/null) || screen=''
+  fi
+  [[ $screen =~ ^[0-9]+\ [0-9]+$ ]] && read -r width height <<<"$screen"
 fi
+# W H MAXW MAXH -> "W H" shrunk to fit the cap (same shape), even numbers for yuv420p
+cap() {
+  local w=$1 h=$2
+  (( w > $3 )) && { h=$(( h * $3 / w )); w=$3; }
+  (( h > $4 )) && { w=$(( w * $4 / h )); h=$4; }
+  printf '%d %d\n' $(( w / 2 * 2 )) $(( h / 2 * 2 ))
+}
+# Images may be up to 4K; videos stop at 1920x1080 (decoding cost, conversion time).
+read -r vwidth vheight < <(cap "$width" "$height" 1920 1080)
+read -r width height < <(cap "$width" "$height" 3840 2160)
+# A hand-set size (settings > Wallpaper) beats the screen size, for videos too (no 1920x1080 cap).
+override=$root/wallcache.json
+if [[ -s $override ]] && ov=$(jq -r '"\(.width) \(.height)"' "$override" 2>/dev/null) && [[ $ov =~ ^[0-9]+\ [0-9]+$ ]]; then
+  read -r width height <<<"$ov"
+  vwidth=$width vheight=$height
+fi
+iwidth=$width iheight=$height   # images; prepare() switches width/height per file
 # the size is part of the key only when it differs, so existing caches stay valid
-size_key=''; [[ ${width}x$height == 1366x768 ]] || size_key=${width}x$height
+size_key() { [[ ${width}x$height == 1366x768 ]] || printf '%s' "${width}x$height"; }
 
 die() { printf 'wallpaper: %s\n' "$*" >&2; exit 1; }
 for c in magick jq sha1sum; do command -v "$c" >/dev/null || die "$c not found"; done
@@ -85,10 +109,12 @@ prepare() {
   tmp=$(mktemp -d "$cache/.work.XXXXXX")
   : >"$tmp/entries"
   while IFS= read -r -d '' f; do
+    video='' width=$iwidth height=$iheight
+    case ${f,,} in *.mp4|*.webm|*.mkv|*.mov) video=1 width=$vwidth height=$vheight ;; esac
     st=$(stat -c '%Y %s' -- "$f")
-    key=$(printf '%s\0%s\0%s' "$version$size_key" "$f" "$st" | sha1sum | cut -c1-16)
-    copy=$cache/$key.jpg thumb=$cache/$key.thumb.jpg hue=$cache/$key.hue.json video='' still=$f
-    case ${f,,} in *.mp4|*.webm|*.mkv|*.mov) video=$cache/$key.video.mp4 ;; esac
+    key=$(printf '%s\0%s\0%s' "$version$(size_key)" "$f" "$st" | sha1sum | cut -c1-16)
+    copy=$cache/$key.jpg thumb=$cache/$key.thumb.jpg hue=$cache/$key.hue.json still=$f
+    [[ -z $video ]] || video=$cache/$key.video.mp4
     if [[ -s $copy && -s $thumb && -s $hue && ( -z $video || -s $video ) ]]; then
       kept=$((kept + 1))
     else
@@ -124,7 +150,52 @@ prepare() {
   printf 'wallpaper: %d new, %d cached, index %s\n' "$made" "$kept" "$cache/index.json" >&2
 }
 
+size() {
+  case ${1:-} in
+    '') ;;
+    auto) rm -f -- "$override" ;;
+    *)
+      [[ ${1:-} =~ ^[0-9]+$ && ${2:-} =~ ^[0-9]+$ ]] || die "usage: wallcache.sh size [W H|auto]"
+      local w=$(( $1 / 2 * 2 )) h=$(( $2 / 2 * 2 ))
+      (( w >= 320 && w <= 3840 && h >= 240 && h <= 2160 )) || die "size must be 320x240 .. 3840x2160"
+      jq -c -n --argjson w "$w" --argjson h "$h" '{width: $w, height: $h}' >"$override.tmp" && mv -- "$override.tmp" "$override"
+      ;;
+  esac
+  # a change re-runs this script so width/height are re-resolved
+  [[ -n ${1:-} && -z ${SIZE_REEXEC:-} ]] && SIZE_REEXEC=1 exec bash "$0" size
+  jq -c -n --argjson w "$width" --argjson h "$height" --argjson a "$([[ -s $override ]] && echo false || echo true)" \
+    '{width: $w, height: $h, auto: $a}'
+}
+
+# Delete cache files that the index (and the wallpaper in use) no longer refer to:
+# old sizes, old versions, replaced sources, leftover work dirs. Never recursive.
+clean() {
+  [[ -s $cache/index.json ]] || die "no index: run prepare first (nothing deleted)"
+  pgrep -f 'wallcache.sh prepare' >/dev/null && die "prepare is running; try again when it is done"
+  local -A keep=()
+  local k f base n=0 bytes=0 sz d
+  while IFS= read -r k; do [[ -n $k ]] && keep[$k]=1; done < <(jq -r '.[].key' "$cache/index.json")
+  if [[ -f $root/current.json ]]; then   # the wallpaper on screen now may be an older size
+    while IFS= read -r f; do [[ -n $f ]] && { base=${f##*/}; keep[${base%%.*}]=1; }; done \
+      < <(jq -r '.copy // empty, .video // empty' "$root/current.json")
+  fi
+  for f in "$cache"/*.jpg "$cache"/*.hue.json "$cache"/*.video.mp4; do
+    [[ -e $f ]] || continue
+    base=${f##*/}
+    [[ -n ${keep[${base%%.*}]:-} ]] && continue
+    sz=$(stat -c %s -- "$f"); rm -f -- "$f"; n=$((n + 1)); bytes=$((bytes + sz))
+  done
+  for d in "$cache"/.work.*; do
+    [[ -d $d ]] || continue
+    for f in "$d"/*; do [[ -f $f ]] && rm -f -- "$f"; done
+    rmdir -- "$d" 2>/dev/null || true
+  done
+  printf 'wallpaper: removed %d files, freed %d MB\n' "$n" $((bytes / 1048576)) >&2
+}
+
 case ${1:-} in
+  size) size "${2:-}" "${3:-}" ;;
+  clean) clean ;;
   prepare) prepare "${2:-}" ;;
   hue) [[ -f ${2:-} ]] || die "usage: wallcache.sh hue FILE"; sample "$2" | hue_of_pixels ;;
   *) sed -n 4,5p "$0" | sed 's/^# \?//' >&2; exit 2 ;;

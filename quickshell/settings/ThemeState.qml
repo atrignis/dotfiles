@@ -82,6 +82,8 @@ Scope {
     }
     FileView {
         path: state.themeDir + "/cache/wallpapers/index.json"
+        watchChanges: true   // wallcache.sh prepare rewrites it
+        onFileChanged: reload()
         onLoaded: {
             try { state.wallpapers = JSON.parse(text()); }
             catch (err) { console.warn("wallpaper index: " + err); }

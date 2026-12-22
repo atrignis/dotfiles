@@ -20,7 +20,7 @@ require("lazy").setup({
   ui = { border = "single" },
   performance = {
     rtp = {
-      disabled_plugins = { "gzip", "netrwPlugin", "tarPlugin", "tohtml", "tutor", "zipPlugin", "rplugin" },
+      disabled_plugins = { "gzip", "netrwPlugin", "tarPlugin", "tohtml", "zipPlugin", "rplugin" },
     },
   },
 })

@@ -3,7 +3,7 @@
  * libadwaita 1.10 reads the :root variables (names taken from libadwaita-1.so
  * and adw-gtk3 6.5 gtk-4.0/libadwaita.css). Plain GTK4 apps (no libadwaita) may
  * use the @define-color names instead: both are set; unverified for those apps.
- * Colours only; shapes and spacing stay libadwaita's. Variant: {{variant}}.
+ * Colours, plus corner radius and shadows (token radius); spacing stays libadwaita's. Variant: {{variant}}.
  */
 
 :root {
@@ -78,3 +78,28 @@
 @define-color error_color {{color.error}};
 @define-color warning_color {{color.warning}};
 @define-color success_color {{color.success}};
+
+/* Shape: radius token ({{radius}}px), no drop shadows on windows, popovers and
+ * toasts. Selectors are libadwaita 1.10 node names; .circular and .pill
+ * buttons keep their round shape on purpose. */
+button, entry, spinbutton, dropdown, tab, row, switch, switch slider, check, radio,
+progressbar trough, progressbar progress, scale trough, scale highlight, scale slider,
+scrollbar > range > trough > slider, levelbar trough, levelbar block,
+popover > contents, tooltip > box, .card, .boxed-list, .toast, frame, list, tabbar tabbox > tab {
+  border-radius: {{radius}}px;
+}
+window.csd, window.csd decoration, decoration { border-radius: {{radius}}px; box-shadow: none; }
+popover > contents, tooltip > box, .toast { box-shadow: none; }
+
+/* Selection: the selection fill with normal text, as in Qt (design language),
+ * not the accent. libadwaita has no variable for it, so plain rules. */
+@define-color theme_selected_bg_color {{color.selection}};
+@define-color theme_selected_fg_color {{color.text}};
+@define-color theme_unfocused_selected_bg_color {{color.selection}};
+@define-color theme_unfocused_selected_fg_color {{color.text}};
+text selection, label selection, entry selection, textview text selection,
+treeview.view:selected, columnview listview > row:selected, listview > row:selected,
+row.activatable:selected, iconview:selected, flowboxchild:selected {
+  background-color: {{color.selection}};
+  color: {{color.text}};
+}

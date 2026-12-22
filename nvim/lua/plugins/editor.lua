@@ -77,13 +77,39 @@ return {
   },
 
   {
-    -- Format on save: LSP formatting (Roslyn, lua_ls); no external formatter is installed
+    -- Format on save: LSP formatting (Roslyn, lua_ls), or the tools below.
+    -- XML only on request (Alt+Shift+F): reindenting can change mixed content and .csproj diffs.
     "stevearc/conform.nvim",
     event = "BufWritePre",
     cmd = "ConformInfo",
     opts = {
       default_format_opts = { lsp_format = "fallback" },
-      format_on_save = { timeout_ms = 1500, lsp_format = "fallback" },
+      formatters_by_ft = {
+        gdscript = { "gdscript-formatter", "gdformat", stop_after_first = true },
+        -- the server when it runs, else the tool. jq cannot read comments, so jsonc needs the server
+        json = { "jq", lsp_format = "prefer" },
+        xml = { "xmllint", "xml_declaration", lsp_format = "prefer" },
+        svg = { "xmllint", "xml_declaration", lsp_format = "prefer" },
+      },
+      formatters = {
+        -- xmllint always adds <?xml ...?>: drop it when the file had none
+        xml_declaration = {
+          format = function(_, ctx, lines, callback)
+            local first = vim.api.nvim_buf_get_lines(ctx.buf, 0, 1, false)[1] or ""
+            if not first:find("<?xml", 1, true) and (lines[1] or ""):find("^<%?xml") then
+              lines = vim.list_slice(lines, 2)
+            end
+            callback(nil, lines)
+          end,
+        },
+      },
+      -- no lsp_format here: it would override the per-filetype values above
+      format_on_save = function(buf)
+        if vim.list_contains({ "xml", "svg" }, vim.bo[buf].filetype) then
+          return nil
+        end
+        return { timeout_ms = 1500 }
+      end,
     },
   },
 }

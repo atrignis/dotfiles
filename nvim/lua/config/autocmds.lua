@@ -18,7 +18,7 @@ au("BufReadPost", {
 au({ "FocusGained", "BufEnter" }, { group = aug, command = "silent! checktime" })
 
 -- Two-space files
-au("FileType", { group = aug, pattern = { "lua", "json", "yaml", "toml", "xml" }, callback = function()
+au("FileType", { group = aug, pattern = { "lua", "json", "jsonc", "json5", "yaml", "toml", "xml", "svg" }, callback = function()
   vim.bo.shiftwidth, vim.bo.tabstop = 2, 2
 end })
 

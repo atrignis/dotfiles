@@ -3,7 +3,7 @@
 import QtQuick
 import qs.theme
 
-Row {
+Item {
     id: header
 
     property string title
@@ -12,8 +12,15 @@ Row {
     property bool helpOpen: false   // the frame shows the sheet
     signal restart()
 
-    spacing: Theme.sm
+    // No width of its own: the widget is as wide as its board, so a changing
+    // status can't resize it. A long status is elided instead.
+    implicitWidth: 0
+    width: parent ? parent.width : 0
     height: Theme.icon + 2 * Theme.xs
+
+    Row {
+    spacing: Theme.sm
+    height: parent.height
 
     Rectangle {
         width: Theme.icon + 2 * Theme.xs
@@ -65,13 +72,12 @@ Row {
     }
     Text {
         anchors.verticalCenter: parent.verticalCenter
+        width: Math.max(0, header.width - x - Theme.sm - Theme.icon)
+        elide: Text.ElideRight
         text: header.status
         color: header.statusColor
         font.family: Theme.fontUi
         font.pixelSize: Theme.fontSmall
     }
-    Item {   // keeps a long status clear of the frame's close button
-        width: Theme.icon
-        height: 1
     }
 }

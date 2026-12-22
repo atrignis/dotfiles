@@ -1,5 +1,5 @@
 // Minesweeper: easy 9x9/10, medium 12x12/24, hard 16x16/40 (smaller squares on
-// the bigger boards). Left click opens, right click flags (keys: hjkl or arrows
+// the bigger boards, all in the same square). Left click opens, right click flags (keys: hjkl or arrows
 // move, Space/Enter/o opens, f flags, n restarts); a click on
 // an open number whose flags are placed opens the rest around it. The first click
 // is always safe. No timers: it redraws only after a click.
@@ -24,7 +24,9 @@ Column {
     readonly property int size: rules.size
     readonly property int count: rules.count
     readonly property int total: size * size
-    readonly property int cell: Math.round(tileSize * rules.scale)
+    // Every level fits the same square, so changing level never resizes the widget.
+    readonly property int boardSide: 12 * Math.round(tileSize * 0.55) + 11 * Theme.divider
+    readonly property int cell: Math.floor((boardSide - (size - 1) * Theme.divider) / size)
 
     property var mines: []    // `total` bools; empty until the first click
     property var open: []     // `total` bools
@@ -144,7 +146,7 @@ Column {
             model: game.levels
             delegate: DeskButton {
                 required property var modelData
-                width: (board.width - 2 * Theme.xxs) / 3
+                width: (game.boardSide - 2 * Theme.xxs) / 3
                 text: modelData.label
                 on: game.level === modelData.id
                 onClicked: { header.helpOpen = false; game.newGame(modelData.id); game.forceActiveFocus(); }
@@ -152,9 +154,14 @@ Column {
         }
     }
 
+    Item {
+        anchors.horizontalCenter: parent.horizontalCenter
+        implicitWidth: game.boardSide
+        implicitHeight: game.boardSide
+
     Grid {
         id: board
-        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.centerIn: parent
         columns: game.size
         spacing: Theme.divider
 
@@ -200,5 +207,6 @@ Column {
                 }
             }
         }
+    }
     }
 }

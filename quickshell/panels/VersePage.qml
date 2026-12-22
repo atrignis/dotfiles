@@ -87,7 +87,7 @@ ColumnLayout {
         font.pixelSize: Theme.fontSmall
     }
 
-    PanelHeader { title: "Verses" }
+    PanelHeader { title: "Quotes" }
 
     Hint {
         visible: page.error !== ""
@@ -156,7 +156,7 @@ ColumnLayout {
         onClicked: page.undo()
     }
 
-    Hint { text: "New verse (Enter starts a second line)" }
+    Hint { text: "New quote (Enter starts a second line)" }
     Field {
         implicitHeight: Math.max(Theme.row * 3, textInput.implicitHeight + 2 * Theme.xs)
         active: textInput.activeFocus

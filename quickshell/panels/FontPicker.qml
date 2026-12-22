@@ -23,8 +23,8 @@ ColumnLayout {
         { id: "mono",         label: "Mono" },
         { id: "clock",        label: "Clock" },
         { id: "arabic",       label: "Arabic" },
-        { id: "verse-arabic", label: "Verse Arabic" },
-        { id: "verse-latin",  label: "Verse Latin" }
+        { id: "verse-arabic", label: "Quote Arabic" },
+        { id: "verse-latin",  label: "Quote Latin" }
     ]
     property string role: "ui"
     property var families: ({ all: [], mono: [], arabic: [] })
@@ -36,8 +36,8 @@ ColumnLayout {
         "ui":           ["The quick brown fox jumps", "AaBbGg 0123456789 !?&"],
         "mono":         ["il1I 0Oo {}[]() => != ~/", "for f in *.qml; do :; done"],
         "clock":        ["12:34  56:78  90", "2026-12-19"],
-        "arabic":       ["السلام عليكم ورحمة الله", "أبجد هوز حطي ١٢٣٤٥"],
-        "verse-arabic": ["السلام عليكم ورحمة الله", "أبجد هوز حطي ١٢٣٤٥"],
+        "arabic":       ["السلام عليكم ورحمة الله", "أبجد هوز حطي 12345"],
+        "verse-arabic": ["السلام عليكم ورحمة الله", "أبجد هوز حطي 12345"],
         "verse-latin":  ["Shall I compare thee", "to a summer's day?"]
     })
     onShownChanged: hovered = ""         // hovered row may be gone
